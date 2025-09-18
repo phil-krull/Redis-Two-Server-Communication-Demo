@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Two - Counter Display</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f0fff0;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .counter-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 20px 0;
+            padding: 20px;
+            border: 3px solid #27ae60;
+            border-radius: 10px;
+            background-color: #f8fff8;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .connected {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .disconnected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            margin-top: 20px;
+            font-style: italic;
+            color: #666;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Service Two - Counter Display</h1>
+        <div class="info">Listening for counter updates from Service One...</div>
+        <div class="counter-display" id="counter">0</div>
+        <div class="status disconnected" id="status">Disconnected</div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const counterDisplay = document.getElementById('counter');
+        const statusDiv = document.getElementById('status');
+
+        socket.on('connect', () => {
+            statusDiv.textContent = 'Connected to Service Two - Waiting for updates...';
+            statusDiv.className = 'status connected';
+        });
+
+        socket.on('disconnect', () => {
+            statusDiv.textContent = 'Disconnected from Service Two';
+            statusDiv.className = 'status disconnected';
+        });
+
+        socket.on('display_counter', (count) => {
+            counterDisplay.textContent = count;
+            counterDisplay.style.animation = 'pulse 0.5s';
+            setTimeout(() => {
+                counterDisplay.style.animation = '';
+            }, 500);
+        });
+
+        socket.on('counter_broadcasted', (count) => {
+            console.log('Service Two client received counter_broadcasted:', count);
+            counterDisplay.textContent = count;
+            counterDisplay.style.animation = 'pulse 0.5s';
+            setTimeout(() => {
+                counterDisplay.style.animation = '';
+            }, 500);
+        });
+    </script>
+</body>
+</html>
