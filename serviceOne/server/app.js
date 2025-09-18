@@ -23,8 +23,12 @@ const io = new Server(server, {
   }
 });
 
+let serverCommClient; // For server-to-server communication
+
 async function setupRedis() {
-  const pubClient = createClient({ url: 'redis://localhost:6379' });
+  const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
+
+  const pubClient = createClient({ url: redisUrl });
   const subClient = pubClient.duplicate();
 
   pubClient.on('error', (err) => console.log('Redis Pub Client Error:', err));
@@ -37,6 +41,11 @@ async function setupRedis() {
 
   io.adapter(createAdapter(pubClient, subClient));
   console.log('Redis adapter connected for Service One');
+
+  // Create dedicated Redis client for server-to-server communication
+  serverCommClient = createClient({ url: redisUrl });
+  await serverCommClient.connect();
+  console.log('Service One server-to-server communication ready');
 }
 
 io.on('connection', (socket) => {
@@ -47,12 +56,16 @@ io.on('connection', (socket) => {
   socket.on('increment_counter', () => {
     counter++;
     console.log(`Counter incremented to: ${counter}`);
-    console.log(`Broadcasting counter_broadcasted event with value: ${counter}`);
 
-    io.emit('counter_broadcasted', counter);
-
-    // Also update local clients
+    // Update local clients
     socket.emit('counter_update', counter);
+
+    // Send to other servers via dedicated server-to-server channel
+    if (serverCommClient) {
+      const serverMessage = JSON.stringify({ count: counter, timestamp: new Date().toISOString() });
+      serverCommClient.publish('server:counter_update', serverMessage);
+      console.log(`Published server-to-server message: ${serverMessage}`);
+    }
   });
   
   socket.on('disconnect', () => {
@@ -60,7 +73,7 @@ io.on('connection', (socket) => {
   });
 });
 
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
 setupRedis().then(() => {
   server.listen(PORT, () => {

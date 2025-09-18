@@ -86,14 +86,6 @@
             }, 500);
         });
 
-        socket.on('counter_broadcasted', (count) => {
-            console.log('Service Two client received counter_broadcasted:', count);
-            counterDisplay.textContent = count;
-            counterDisplay.style.animation = 'pulse 0.5s';
-            setTimeout(() => {
-                counterDisplay.style.animation = '';
-            }, 500);
-        });
     </script>
 </body>
 </html>
