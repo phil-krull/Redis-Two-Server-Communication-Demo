@@ -8,6 +8,13 @@
     "start:service2": "node serviceTwo/server/app.js",
     "dev:service1": "nodemon serviceOne/server/app.js",
     "dev:service2": "nodemon serviceTwo/server/app.js",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up",
+    "docker:up:detached": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:restart": "docker-compose restart",
+    "docker:clean": "docker-compose down -v --rmi all",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",

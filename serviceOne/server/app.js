@@ -24,7 +24,9 @@ const io = new Server(server, {
 });
 
 async function setupRedis() {
-  const pubClient = createClient({ url: 'redis://localhost:6379' });
+  const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
+
+  const pubClient = createClient({ url: redisUrl });
   const subClient = pubClient.duplicate();
 
   pubClient.on('error', (err) => console.log('Redis Pub Client Error:', err));
@@ -60,7 +62,7 @@ io.on('connection', (socket) => {
   });
 });
 
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
 setupRedis().then(() => {
   server.listen(PORT, () => {

@@ -31,6 +31,8 @@ Each service contains:
 
 ## Development Commands
 
+### Local Development (requires Redis installed locally)
+
 ```bash
 # Install dependencies
 npm install
@@ -39,16 +41,47 @@ npm install
 redis-server
 
 # Terminal 1 - Service One (Counter Control)
-npm run start:service1
+npm run dev:service1
 
-# Terminal 2 - Service Two (Counter Display)  
-npm run start:service2
+# Terminal 2 - Service Two (Counter Display)
+npm run dev:service2
+```
+
+### Docker Development (recommended)
+
+```bash
+# Build and start all services (Redis + both Node.js services)
+npm run docker:up
+
+# Run in detached mode (background)
+npm run docker:up:detached
+
+# View logs
+npm run docker:logs
+
+# Stop all services
+npm run docker:down
+
+# Restart services
+npm run docker:restart
+
+# Clean up everything (containers, volumes, images)
+npm run docker:clean
 ```
 
 ## Testing the Implementation
 
-1. Start Redis server
-2. Run both services in separate terminals
+### With Docker (recommended)
+1. Run `npm run docker:up` to start all services
+2. Open http://localhost:3001 (Service One - has increment button)
+3. Open http://localhost:3002 (Service Two - displays counter)
+4. Click increment button in Service One
+5. Verify counter updates appear in Service Two with animation
+6. Check logs with `npm run docker:logs` to see Redis broadcasts
+
+### Local Development
+1. Start Redis server with `redis-server`
+2. Run both services: `npm run dev:service1` and `npm run dev:service2`
 3. Open http://localhost:3001 (Service One - has increment button)
 4. Open http://localhost:3002 (Service Two - displays counter)
 5. Click increment button in Service One
